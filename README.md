@@ -1,4 +1,4 @@
-# Mohammed Haneen P M — Full Stack Portfolio & Assessment Platform
+# Dilsha C — Full Stack Portfolio & Assessment Platform
 
 [![Next.js](https://img.shields.io/badge/Next.js-16.4.3-black?logo=next.js)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19.0.1-blue?logo=react)](https://react.dev/)
@@ -7,7 +7,7 @@
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL%20%7C%20Auth%20%7C%20Storage-3ecf8e?logo=supabase)](https://supabase.com/)
 [![Resend](https://img.shields.io/badge/Resend-Email%20API-black?logo=resend)](https://resend.com/)
 
-A modern, full-stack personal portfolio and client acquisition platform built for the **Hue Solutions Full Stack Assessment**. Developed with a high-energy **Neobrutalism** visual identity, GSAP fluid animations, dynamic Supabase PostgreSQL persistence, Supabase Storage image management, server-side admin authentication, and automated dual-email dispatch using Resend.
+A modern, full-stack personal portfolio and client acquisition platform built with a high-energy **Neobrutalism** visual identity, GSAP fluid animations, dynamic Supabase PostgreSQL persistence, Supabase Storage image management, server-side admin authentication, and automated dual-email dispatch using Resend.
 
 ---
 
@@ -16,7 +16,7 @@ A modern, full-stack personal portfolio and client acquisition platform built fo
 ### A. Public Single-Page Portfolio
 * **Strict Section Ordering**: **Hero → About → Skills → Projects → Contact → Meeting Booking**.
 * **Hero Section**: High-resolution portrait photograph, dynamic status badges, custom Neobrutalist window with an interactive **Portrait / Code view toggle** displaying `developer-profile.ts`.
-* **About Section**: Interactive GSAP timeline with animated SVG zig-zag connector, educational background, research paper publication lightbox modal (IJERT), and freelance client project reviews.
+* **About Section**: Interactive GSAP timeline with animated SVG zig-zag connector, educational background, research paper publication lightbox modal, and freelance client project reviews.
 * **Skills Section**: Structured into the **5 assessment categories**:
   1. *Frontend Development*
   2. *Backend Development*
@@ -56,7 +56,7 @@ A modern, full-stack personal portfolio and client acquisition platform built fo
 
 ## 3. Project Directory Structure
 
-```
+```text
 PortfolioNew/
 ├── public/                     # Static assets & public images
 │   └── profile.png             # Developer portrait photograph
@@ -106,7 +106,7 @@ PortfolioNew/
 │       └── database.ts         # TypeScript database entity types
 ├── supabase/
 │   ├── schema.sql              # PostgreSQL schema, RLS policies & storage bucket
-│   ├── seed.sql                # Initial seed script for existing 6 projects
+│   ├── seed.sql                # Initial seed script for existing projects
 │   └── migration_phase5_meetings.sql # Idempotency, rate limiting & email columns
 ├── .env.example                # Documented environment variables template
 ├── next.config.mjs             # Next.js configuration
@@ -119,23 +119,29 @@ PortfolioNew/
 ## 4. Local Development Setup
 
 ### Step 1: Clone Repository & Install Dependencies
+
 ```bash
-git clone https://github.com/MohammedHaneenPM/PortfolioNew.git
-cd PortfolioNew
+git clone https://github.com/Dilsha-C-123/my-portfolio.git
+cd my-portfolio
 npm install
 ```
 
 ### Step 2: Configure Environment Variables
+
 Copy `.env.example` to `.env.local`:
+
 ```bash
 cp .env.example .env.local
 ```
-Fill in your Supabase credentials, admin email, and Resend API key (see Section 5 below).
+
+Fill in your Supabase credentials, admin email, and Resend API key (see Section 5 and 6 below).
 
 ### Step 3: Run the Development Server
+
 ```bash
 npm run dev
 ```
+
 Open [http://localhost:3000](http://localhost:3000) to view the portfolio.
 
 ---
@@ -143,21 +149,26 @@ Open [http://localhost:3000](http://localhost:3000) to view the portfolio.
 ## 5. Supabase Configuration Guide
 
 ### 1. Execute SQL Migrations
+
 In your [Supabase Dashboard](https://supabase.com/dashboard) → **SQL Editor**:
-1. Run [supabase/schema.sql](file:///c:/Users/moham/Desktop/Projects/PortfolioNew/supabase/schema.sql) (Creates `projects`, `meetings`, `project-images` storage bucket, and RLS policies).
-2. Run [supabase/migration_phase5_meetings.sql](file:///c:/Users/moham/Desktop/Projects/PortfolioNew/supabase/migration_phase5_meetings.sql) (Adds idempotency constraints, rate limiting functions, and email tracking columns).
-3. Run [supabase/seed.sql](file:///c:/Users/moham/Desktop/Projects/PortfolioNew/supabase/seed.sql) (Seeds the 6 existing portfolio projects).
+
+1. Run `supabase/schema.sql` (Creates `projects`, `meetings`, `project-images` storage bucket, and RLS policies).
+2. Run `supabase/migration_phase5_meetings.sql` (Adds idempotency constraints, rate limiting functions, and email tracking columns).
+3. Run `supabase/seed.sql` (Seeds the existing portfolio projects).
 
 ### 2. Configure Authentication
+
 1. Go to **Authentication** → **Providers** → **Email**.
 2. Set **Enable sign up** to **OFF** (prevents public administrator registration).
 3. Go to **Authentication** → **Users** → **Add User** → **Create User**:
-   - Email: `connect.haneen@gmail.com` (must match `ADMIN_EMAIL` in `.env.local`).
+   - Email: Your administrator email (must match `ADMIN_EMAIL` in `.env.local`).
    - Password: Your chosen administrator password.
    - Set **Auto Confirm User** to **ON**.
 
 ### 3. Copy API Keys
+
 In **Project Settings** → **API**:
+
 * `NEXT_PUBLIC_SUPABASE_URL` = Project URL
 * `NEXT_PUBLIC_SUPABASE_ANON_KEY` = `anon` `public` key
 * `SUPABASE_SERVICE_ROLE_KEY` = `service_role` `secret` key
@@ -177,7 +188,7 @@ In **Project Settings** → **API**:
 ## 7. Vercel Deployment Guide
 
 1. Push your repository to GitHub.
-2. In the [Vercel Dashboard](https://vercel.com/new), select **Import Git Repository** and choose `PortfolioNew`.
+2. In the [Vercel Dashboard](https://vercel.com/new), select **Import Git Repository** and choose `my-portfolio`.
 3. Set **Framework Preset** to **Next.js**.
 4. In **Environment Variables**, add the 6 variables from `.env.example`:
    - `NEXT_PUBLIC_SUPABASE_URL`
@@ -194,8 +205,8 @@ In **Project Settings** → **API**:
 
 | Test Item | Verification Method | Status |
 |---|---|---|
-| **Build Compilation** | `npm run build` | ✅ Exited with code 0 (12 static/dynamic routes) |
-| **Secret Leakage** | Grep audit on `.next/static/` | ✅ 0 occurrences of secret keys in client bundles |
+| **Build Compilation** | `npm run build` | ✅ Build successful |
+| **Secret Leakage** | Audit of client bundles | ✅ No secret keys exposed in client bundles |
 | **Section Ordering** | Visual inspection | ✅ Hero → About → Skills → Projects → Contact → Booking |
 | **Hero Image & Switcher** | Browser inspection | ✅ Photo renders with portrait badge; Portrait/Code tab works |
 | **Dynamic Projects** | PostgreSQL `/api/projects` | ✅ Live query with loading, empty, and error states |
@@ -211,4 +222,4 @@ In **Project Settings** → **API**:
 
 ## 9. License
 
-Developed for the **Hue Solutions Candidate Assessment** by **Mohammed Haneen P M**. All portfolio designs, components, and project assets are preserved.
+Developed and maintained by **Dilsha C**. All portfolio designs, components, and project assets are preserved.
