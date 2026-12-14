@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import { X, BookOpen, ExternalLink, FileText, CheckCircle2 } from 'lucide-react';
+import { X, BookOpen, ExternalLink, FileText, CheckCircle2, Award } from 'lucide-react';
 import { DEVELOPER_PROFILE } from '../data/portfolioData';
 
 interface PublicationModalProps {
@@ -30,7 +30,10 @@ export const PublicationModal: React.FC<PublicationModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-pink-100/80 backdrop-blur-sm animate-in fade-in duration-200">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-pink-100/80 backdrop-blur-sm animate-in fade-in duration-200"
+      onClick={onClose}
+    >
       <div
         className="relative w-full max-w-2xl bg-white border-4 border-slate-900 rounded-none shadow-[16px_16px_0px_0px_rgba(245,158,11,1)] p-6 sm:p-10 max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
@@ -46,68 +49,73 @@ export const PublicationModal: React.FC<PublicationModalProps> = ({
         <div className="space-y-4 pr-12">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-amber-100 border-2 border-slate-900 text-slate-900 font-black uppercase tracking-widest text-xs shadow-[2px_2px_0px_0px_rgba(15,23,42,1)]">
             <BookOpen className="w-4 h-4" />
-            <span>Professional Experience</span>
+            <span>Research Publications</span>
           </div>
 
-          <h3 className="text-3xl sm:text-5xl font-black text-slate-900 uppercase tracking-tight leading-none">
-            “{DEVELOPER_PROFILE.researchPublication.title}”
+          <h3 className="text-3xl sm:text-4xl font-black text-slate-900 uppercase tracking-tight leading-none">
+            Conference Papers &amp; Computer Vision Research
           </h3>
 
           <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 uppercase tracking-widest">
             <span className="text-pink-600 font-black">
-              {DEVELOPER_PROFILE.researchPublication.journal}
+              {DEVELOPER_PROFILE.name}
             </span>
             <span>•</span>
-            <span>{DEVELOPER_PROFILE.researchPublication.issn}</span>
+            <span>MEA Engineering College</span>
             <span>•</span>
-            <span>Peer-Reviewed Journal Publication</span>
+            <span>2 Conference Papers (2026)</span>
           </div>
         </div>
 
         <div className="mt-8 space-y-6 pt-6 border-t-4 border-slate-900">
-          <div>
-            <h4 className="text-xs font-black uppercase tracking-widest text-pink-500 mb-2">
-              Research Abstract & Purpose
-            </h4>
-            <p className="text-sm font-bold text-slate-800 leading-relaxed bg-slate-50 p-4 border-2 border-slate-200">
-              Developed a CCTV-based employee attendance system at Zoople Technologies (Calicut) to automate attendance recording through real-time camera monitoring, eliminating the need for manual employee check-in and significantly reducing administrative overhead.
-            </p>
-          </div>
+          {DEVELOPER_PROFILE.researchPublications.map((pub) => (
+            <div
+              key={pub.id}
+              className="p-5 bg-slate-50 border-2 border-slate-900 shadow-[4px_4px_0px_0px_rgba(15,23,42,1)] space-y-3"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 border-2 border-slate-900 text-xs font-black uppercase tracking-widest ${
+                    pub.status === 'Published'
+                      ? 'bg-emerald-300 text-slate-900'
+                      : 'bg-cyan-300 text-slate-900'
+                  }`}
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>
+                    {pub.status === 'Published' ? 'Published' : 'Accepted for Presentation'}
+                  </span>
+                </span>
+                <span className="text-xs font-black uppercase tracking-widest text-slate-500">
+                  {pub.year}
+                </span>
+              </div>
 
-          <div>
-            <h4 className="text-xs font-black uppercase tracking-widest text-pink-500 mb-3">
-              Key Technical Responsibilities
-            </h4>
-            <ul className="space-y-3 text-sm font-bold text-slate-800">
-              <li className="flex items-start gap-3">
-                <CheckCircle2 className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-                <span>
-                  <strong className="text-slate-900">CCTV Integration:</strong> Real-time camera feed processing to detect and identify employees entering or leaving the premises.
-                </span>
-              </li>
-              <li className="flex items-start gap-3">
-                <CheckCircle2 className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-                <span>
-                  <strong className="text-slate-900">Data Processing Pipeline:</strong> Automated attendance data extraction, storage, and reporting to replace manual recording workflows.
-                </span>
-              </li>
-              <li className="flex items-start gap-3">
-                <CheckCircle2 className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-                <span>
-                  <strong className="text-slate-900">System Testing & Debugging:</strong> End-to-end functionality testing, edge case handling, and analytical problem-solving for reliable attendance capture.
-                </span>
-              </li>
-            </ul>
-          </div>
+              <h4 className="text-lg sm:text-xl font-black text-slate-900 leading-snug">
+                “{pub.title}”
+              </h4>
 
-          <div className="p-4 bg-purple-100 border-2 border-slate-900 text-xs sm:text-sm font-bold text-purple-900 shadow-[4px_4px_0px_0px_rgba(15,23,42,1)] uppercase tracking-wide leading-relaxed">
-            Author: <strong className="font-black text-slate-900">Mohammed Amjad P M</strong>, Department of Computer Science & Engineering, MEA Engineering College. Published in International Journal of Engineering Research & Technology (IJERT).
+              <p className="text-xs sm:text-sm font-bold text-pink-600 uppercase tracking-wide">
+                {pub.conference}
+              </p>
+
+              <p className="text-sm font-semibold text-slate-700 leading-relaxed">
+                {pub.description}
+              </p>
+            </div>
+          ))}
+
+          <div className="p-4 bg-purple-100 border-2 border-slate-900 text-xs sm:text-sm font-bold text-purple-900 shadow-[4px_4px_0px_0px_rgba(15,23,42,1)] uppercase tracking-wide leading-relaxed flex items-start gap-3">
+            <Award className="w-5 h-5 text-purple-700 shrink-0 mt-0.5" />
+            <span>
+              Author: <strong className="font-black text-slate-900">{DEVELOPER_PROFILE.name}</strong>, Department of Computer Science &amp; Engineering, {DEVELOPER_PROFILE.education.college}.
+            </span>
           </div>
         </div>
 
-        <div className="mt-10 pt-6 border-t-4 border-slate-900 flex items-center justify-between">
+        <div className="mt-10 pt-6 border-t-4 border-slate-900 flex flex-wrap items-center justify-between gap-4">
           <a
-            href="https://github.com/amjadkondeth"
+            href={DEVELOPER_PROFILE.portfolioGithubUrl}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-2 px-6 py-4 bg-amber-400 border-4 border-slate-900 text-slate-900 font-black uppercase tracking-widest text-xs transition-all shadow-[4px_4px_0px_0px_rgba(15,23,42,1)] hover:translate-y-1 hover:shadow-none"
@@ -119,7 +127,7 @@ export const PublicationModal: React.FC<PublicationModalProps> = ({
 
           <button
             onClick={onClose}
-            className="px-6 py-4 bg-white border-4 border-slate-900 text-slate-900 font-black uppercase tracking-widest text-xs transition-all shadow-[4px_4px_0px_0px_rgba(15,23,42,1)] hover:translate-y-1 hover:shadow-none hover:bg-slate-50"
+            className="px-6 py-4 bg-white border-4 border-slate-900 text-slate-900 font-black uppercase tracking-widest text-xs transition-all shadow-[4px_4px_0px_0px_rgba(15,23,42,1)] hover:translate-y-1 hover:shadow-none hover:bg-slate-50 cursor-pointer"
           >
             Close
           </button>

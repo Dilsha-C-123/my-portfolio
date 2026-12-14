@@ -9,7 +9,6 @@ import {
   Linkedin,
   Copy,
   Check,
-  ExternalLink,
 } from 'lucide-react';
 import { DEVELOPER_PROFILE } from '../data/portfolioData';
 import gsap from 'gsap';
@@ -63,7 +62,7 @@ export const ContactSection: React.FC = () => {
             <span>Get In Touch</span>
           </div>
 
-          <h2 className="text-4xl sm:text-6xl font-black tracking-tighter text-slate-900 uppercase">
+          <h2 className="text-4xl sm:text-6xl font-black tracking-tighter text-white uppercase">
             Let’s Build Something <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-amber-500 drop-shadow-sm">
               Extraordinary Together
@@ -75,11 +74,8 @@ export const ContactSection: React.FC = () => {
           </p>
         </div>
 
-        {/* Contact Grid: Left details & social, Right form */}
-        {/* Contact Grid: Direct Communication Channels & Meeting Invitation */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch" ref={infoRef}>
-          {/* Left Column: Direct Communication Cards */}
-          <div className="lg:col-span-7 space-y-6">
+        {/* Contact Grid: Direct Communication Channels */}
+        <div className="max-w-3xl mx-auto space-y-6" ref={infoRef}>
             {/* Email Card */}
             <div className="p-6 rounded-none bg-white border-4 border-slate-900 shadow-[8px_8px_0px_0px_rgba(236,72,153,1)] hover:translate-x-1 hover:-translate-y-1 hover:shadow-[12px_12px_0px_0px_rgba(236,72,153,1)] transition-all group flex items-start justify-between">
               <div className="flex items-start gap-4">
@@ -126,7 +122,7 @@ export const ContactSection: React.FC = () => {
                     Phone & WhatsApp
                   </div>
                   <a
-                    href="https://wa.me/917994767824"
+                    href={`https://wa.me/${DEVELOPER_PROFILE.phone.replace(/[^0-9]/g, '')}`}
                     target="_blank"
                     rel="noreferrer"
                     className="text-base sm:text-xl font-black text-slate-900 hover:text-emerald-600 transition-colors block mt-1"
@@ -159,13 +155,13 @@ export const ContactSection: React.FC = () => {
               </div>
               <div>
                 <div className="text-xs font-black uppercase tracking-widest text-slate-500">
-                  Location & Availability
+                  Location &amp; Focus
                 </div>
                 <div className="text-base sm:text-lg font-black text-slate-900 mt-1">
                   {DEVELOPER_PROFILE.location}
                 </div>
                 <div className="text-xs font-bold text-purple-500 mt-1 uppercase tracking-widest">
-                  Open to Remote Worldwide & Freelance Contracts
+                  AI/ML Research • Computer Vision • Software Development
                 </div>
               </div>
             </div>
@@ -202,54 +198,6 @@ export const ContactSection: React.FC = () => {
                 </a>
               </div>
             </div>
-          </div>
-
-          {/* Right Column: Book Meeting Fast-Track Hero Card */}
-          <div className="lg:col-span-5 flex flex-col">
-            <div className="p-8 sm:p-10 bg-slate-900 border-4 border-slate-900 shadow-[16px_16px_0px_0px_rgba(245,158,11,1)] relative rounded-none text-white h-full flex flex-col justify-between">
-              <div>
-                <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-400 text-slate-900 text-xs font-black uppercase tracking-widest mb-6 shadow-[2px_2px_0px_0px_rgba(255,255,255,1)] -rotate-2">
-                  <span>Fast Response</span>
-                </div>
-
-                <h3 className="text-3xl sm:text-4xl font-black text-white uppercase tracking-tighter leading-tight">
-                  Prefer a Face-to-Face <br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-pink-500">
-                    Discussion?
-                  </span>
-                </h3>
-
-                <p className="text-slate-300 font-semibold text-sm sm:text-base leading-relaxed mt-4">
-                  Skip the back-and-forth emails. Pick a specific date and time on my calendar right below. Meeting requests are verified and confirmed automatically.
-                </p>
-
-                <div className="mt-8 space-y-4 border-t-2 border-slate-800 pt-6">
-                  <div className="flex items-center gap-3 text-sm font-bold text-slate-200">
-                    <div className="w-2.5 h-2.5 bg-emerald-400 rounded-full" />
-                    <span>Real-time availability slot selection</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-sm font-bold text-slate-200">
-                    <div className="w-2.5 h-2.5 bg-pink-400 rounded-full" />
-                    <span>Automated email confirmation sent to both of us</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-sm font-bold text-slate-200">
-                    <div className="w-2.5 h-2.5 bg-amber-400 rounded-full" />
-                    <span>Direct Google Meet / Zoom link setup</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="pt-8 mt-8 border-t-2 border-slate-800">
-                <a
-                  href="#booking"
-                  className="w-full py-5 px-6 bg-amber-400 hover:bg-amber-300 border-4 border-slate-900 text-slate-900 font-black text-sm uppercase tracking-widest shadow-[6px_6px_0px_0px_rgba(255,255,255,1)] hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all flex items-center justify-center gap-3 text-center"
-                >
-                  <span>Book Meeting Below</span>
-                  <ExternalLink className="w-5 h-5 rotate-45" />
-                </a>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </section>

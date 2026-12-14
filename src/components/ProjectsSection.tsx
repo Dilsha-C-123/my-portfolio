@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   FolderGit2,
   Sparkles,
@@ -9,7 +9,6 @@ import {
   Glasses,
   Shield,
   Layers,
-  ExternalLink,
   ChevronRight,
   Code2,
   AlertCircle,
@@ -18,7 +17,7 @@ import {
   Calendar,
   Cpu,
 } from 'lucide-react';
-import { ProjectItem, DEVELOPER_PROFILE, FEATURED_PROJECTS } from '../data/portfolioData';
+import { ProjectItem, FEATURED_PROJECTS } from '../data/portfolioData';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
@@ -32,57 +31,13 @@ interface ProjectsSectionProps {
 export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   onSelectProject,
 }) => {
-  const [projects, setProjects] = useState<ProjectItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [fetchError, setFetchError] = useState<string | null>(null);
+  const [projects] = useState<ProjectItem[]>(FEATURED_PROJECTS);
+  const [isLoading] = useState(false);
+  const [fetchError] = useState<string | null>(null);
   const [activeFilter, setActiveFilter] = useState<string>('all');
   const sectionRef = useRef<HTMLElement>(null);
   const filterRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
-
-  const fetchProjects = async () => {
-    setIsLoading(true);
-    setFetchError(null);
-    try {
-      const res = await fetch('/api/projects');
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to load projects from database.');
-      }
-
-      // Map database format to ProjectItem
-      const mapped: ProjectItem[] = (data.projects || []).map((dbProj: any) => ({
-        id: dbProj.id,
-        title: dbProj.title,
-        description: dbProj.description,
-        categoryBadge: (dbProj.category || 'PROJECT').toUpperCase(),
-        category: dbProj.category || 'frontend',
-        accentColor: '#ec4899',
-        iconName: 'sparkles',
-        imageUrl: dbProj.image_url,
-        imagePath: dbProj.image_path,
-        liveUrl: dbProj.live_url || undefined,
-        githubUrl: dbProj.github_url || undefined,
-        tags: dbProj.tags || [],
-      }));
-
-      if (mapped.length > 0) {
-      } else {
-        setProjects(FEATURED_PROJECTS);
-      }
-    } catch (err: any) {
-      console.warn('Falling back to local resume projects:', err?.message);
-      setProjects(FEATURED_PROJECTS);
-      setFetchError(null);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchProjects();
-  }, []);
 
   const filteredProjects = projects.filter((p) => {
     if (activeFilter === 'all') return true;
@@ -143,10 +98,10 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 
   const filterTabs = [
     { id: 'all', label: 'All Projects' },
-    { id: 'fullstack', label: 'Full Stack & APIs' },
-    { id: 'mobile', label: 'Mobile Apps' },
-    { id: 'backend', label: 'Backend & Databases' },
-    { id: 'frontend', label: 'Frontend & Web' },
+    { id: 'interactive', label: 'AI / ML & Vision' },
+    { id: 'mobile', label: 'Mobile & Edge' },
+    { id: 'fullstack', label: 'Web Applications' },
+    { id: 'backend', label: 'Backend & Pipelines' },
   ];
 
   return (
@@ -162,15 +117,15 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             <span>Featured Portfolio</span>
           </div>
 
-          <h2 className="text-5xl sm:text-7xl font-black tracking-tighter text-slate-900 uppercase">
+          <h2 className="text-5xl sm:text-7xl font-black tracking-tighter text-white uppercase">
             Featured Projects <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 to-purple-600 drop-shadow-sm">
-              Curated Work & Case Studies
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-blue-400 to-cyan-400 drop-shadow-sm">
+              AI Research &amp; Engineering
             </span>
           </h2>
 
           <p className="text-slate-700 text-lg sm:text-xl font-bold bg-white p-4 border-l-8 border-cyan-500 shadow-[6px_6px_0px_0px_rgba(15,23,42,1)] inline-block rotate-1 max-w-3xl">
-            A showcase of backend systems, mobile apps, and full stack projects. Click any card to view details.
+            Applied AI/ML, satellite imagery analysis, real-time computer vision, and full-stack web systems. Click any card to view details.
           </p>
         </div>
 
@@ -213,11 +168,11 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               {fetchError}
             </p>
             <button
-              onClick={fetchProjects}
+              onClick={() => setActiveFilter('all')}
               className="inline-flex items-center gap-2 px-6 py-2.5 bg-slate-900 text-white font-black text-xs uppercase tracking-wider border-2 border-slate-900 shadow-[3px_3px_0px_0px_rgba(6,182,212,1)] hover:translate-x-0.5 hover:translate-y-0.5 transition-all cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
-              <span>Retry Query</span>
+              <span>Show All Projects</span>
             </button>
           </div>
         )}
@@ -299,30 +254,6 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             })}
           </div>
         )}
-
-        {/* Live GitHub Pages Portfolio Callout Banner */}
-        <div className="mt-20 p-8 sm:p-10 bg-slate-900 border-4 border-slate-900 shadow-[16px_16px_0px_0px_rgba(6,182,212,1)] flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left relative overflow-hidden group">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_100%_0%,_rgba(236,72,153,0.3),_transparent_40%)] pointer-events-none" />
-
-          <div className="space-y-2 relative z-10">
-            <h4 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">
-              Want to see more of my work?
-            </h4>
-            <p className="text-sm sm:text-base font-bold text-slate-400">
-              Check out my GitHub for all repositories and projects
-            </p>
-          </div>
-
-          <a
-            href={DEVELOPER_PROFILE.portfolioGithubUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="relative z-10 inline-flex items-center gap-3 px-8 py-4 bg-cyan-400 text-slate-900 font-black uppercase tracking-widest text-sm shadow-[6px_6px_0px_0px_rgba(255,255,255,1)] hover:shadow-[2px_2px_0px_0px_rgba(255,255,255,1)] hover:translate-x-1 hover:translate-y-1 transition-all"
-          >
-            <span>github.com/amjadkondeth</span>
-            <ExternalLink className="w-5 h-5" />
-          </a>
-        </div>
       </div>
     </section>
   );

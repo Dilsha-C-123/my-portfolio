@@ -7,26 +7,22 @@ import {
   GraduationCap,
   BookOpen,
   Award,
+  Briefcase,
+  Calendar,
+  MapPin,
+  CheckCircle2,
+  ArrowRight,
+  Cpu,
   Target,
   Languages,
-  Briefcase,
-  ExternalLink,
-  Calendar,
   Globe,
   PenTool,
-  Gamepad2,
+  Palette,
   Headphones,
-  Truck,
-  Zap,
-  Cake,
-  Cpu,
-  CheckCircle2,
-  ArrowDown,
-  CircleDot,
 } from 'lucide-react';
 import {
   DEVELOPER_PROFILE,
-  FREELANCE_CLIENTS,
+  EXPERIENCE,
   FreelanceClient,
 } from '../data/portfolioData';
 import gsap from 'gsap';
@@ -37,12 +33,11 @@ gsap.registerPlugin(ScrollTrigger);
 
 interface AboutSectionProps {
   onOpenPublicationModal: () => void;
-  onSelectClient: (client: FreelanceClient) => void;
+  onSelectClient?: (client: FreelanceClient) => void;
 }
 
 export const AboutSection: React.FC<AboutSectionProps> = ({
   onOpenPublicationModal,
-  onSelectClient,
 }) => {
   const sectionRef = useRef<HTMLElement>(null);
   const timelineRef = useRef<HTMLDivElement>(null);
@@ -51,32 +46,34 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
 
   const svgPathRef = useRef<SVGPathElement>(null);
 
-  // We use useGSAP to handle the animations and path generation
-  useGSAP(() => {
-    if (!timelineRef.current || !markerRef.current) return;
+  useEffect(() => {
+    const container = timelineRef.current;
+    if (!container) return;
 
-    const cards = gsap.utils.toArray('.timeline-card') as HTMLElement[];
-    const nodes = gsap.utils.toArray('.timeline-node') as HTMLElement[];
+    const updatePath = () => {
+      const nodes = Array.from(
+        container.querySelectorAll('.timeline-node')
+      ) as HTMLElement[];
+      if (nodes.length === 0) return;
 
-    const setupTimeline = () => {
-      if (!timelineRef.current || nodes.length === 0) return;
+      const nodeCoords = nodes.map((node) => {
+        let x = node.offsetWidth / 2;
+        let y = 0;
+        let el: HTMLElement | null = node;
 
-      const timelineRect = timelineRef.current.getBoundingClientRect();
+        while (el && el !== container) {
+          x += el.offsetLeft;
+          y += el.offsetTop;
+          el = el.offsetParent as HTMLElement | null;
+        }
 
-      // Calculate coordinates for each node relative to the timeline container
-      const nodeCoords = nodes.map(node => {
-        const rect = node.getBoundingClientRect();
-        return {
-          x: rect.left - timelineRect.left + node.offsetWidth / 2,
-          y: rect.top - timelineRect.top + node.offsetHeight / 2,
-        };
+        return { x, y };
       });
 
-      const startX = timelineRef.current.offsetWidth / 2;
+      const startX = container.offsetWidth / 2;
       const startY = 0;
-      const endY = timelineRef.current.offsetHeight;
+      const endY = container.offsetHeight;
 
-      // 1. Generate smooth curved (bezier) pathway connecting the nodes
       const allPoints = [{ x: startX, y: startY }, ...nodeCoords, { x: startX, y: endY }];
 
       let d = `M ${allPoints[0].x} ${allPoints[0].y}`;
@@ -84,53 +81,66 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
         const p0 = allPoints[i];
         const p1 = allPoints[i + 1];
         const midY = (p0.y + p1.y) / 2;
-        // Cubic bezier using S-curve smoothing between timeline nodes
         d += ` C ${p0.x} ${midY}, ${p1.x} ${midY}, ${p1.x} ${p1.y}`;
       }
       setPathData(d);
-
-      // 2. Kill old scroll triggers before recreating
-      ScrollTrigger.getAll().forEach(t => {
-        if (t.vars.id === 'arrow-scroll') t.kill();
-      });
-
-      // Position marker along the true SVG curved path using getPointAtLength
-      // Request animation frame to let pathData render to SVG DOM first
-      requestAnimationFrame(() => {
-        const pathElem = svgPathRef.current;
-        if (!pathElem) return;
-
-        const pathLength = pathElem.getTotalLength();
-        if (pathLength === 0) return;
-
-        const startPt = pathElem.getPointAtLength(0);
-        gsap.set(markerRef.current, { left: startPt.x, top: startPt.y });
-
-        const progressObj = { progress: 0 };
-        gsap.to(progressObj, {
-          progress: 1,
-          ease: "none",
-          scrollTrigger: {
-            id: 'arrow-scroll',
-            trigger: timelineRef.current,
-            start: "top 50%",
-            end: "bottom 50%",
-            scrub: true,
-            onUpdate: (self) => {
-              if (!pathElem || !markerRef.current) return;
-              const pt = pathElem.getPointAtLength(self.progress * pathLength);
-              markerRef.current.style.left = `${pt.x}px`;
-              markerRef.current.style.top = `${pt.y}px`;
-            },
-          },
-        });
-      });
     };
 
-    // Initial setup with a slight delay to ensure layout is complete
-    setTimeout(setupTimeline, 100);
+    updatePath();
+    const timer = setTimeout(updatePath, 100);
+    const observer = new ResizeObserver(updatePath);
+    observer.observe(container);
+    window.addEventListener('resize', updatePath);
 
-    window.addEventListener('resize', setupTimeline);
+    return () => {
+      clearTimeout(timer);
+      observer.disconnect();
+      window.removeEventListener('resize', updatePath);
+    };
+  }, []);
+
+  useEffect(() => {
+    const container = timelineRef.current;
+    const marker = markerRef.current;
+    const pathElem = svgPathRef.current;
+    if (!container || !marker || !pathElem || !pathData) return;
+
+    ScrollTrigger.getAll().forEach((t) => {
+      if (t.vars.id === 'arrow-scroll') t.kill();
+    });
+
+    const pathLength = pathElem.getTotalLength();
+    if (pathLength === 0) return;
+
+    const startPt = pathElem.getPointAtLength(0);
+    gsap.set(marker, { left: startPt.x, top: startPt.y });
+
+    const progressObj = { progress: 0 };
+    const tween = gsap.to(progressObj, {
+      progress: 1,
+      ease: "none",
+      scrollTrigger: {
+        id: 'arrow-scroll',
+        trigger: container,
+        start: "top 50%",
+        end: "bottom 50%",
+        scrub: true,
+        onUpdate: (self) => {
+          const pt = pathElem.getPointAtLength(self.progress * pathLength);
+          marker.style.left = `${pt.x}px`;
+          marker.style.top = `${pt.y}px`;
+        },
+      },
+    });
+
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
+  }, [pathData]);
+
+  useGSAP(() => {
+    const cards = gsap.utils.toArray('.timeline-card') as HTMLElement[];
 
     cards.forEach((card) => {
       gsap.fromTo(card,
@@ -153,13 +163,14 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
         }
       );
     });
-
-    return () => window.removeEventListener('resize', setupTimeline);
   }, { scope: sectionRef });
+
+  const drdoExp = EXPERIENCE[0];
+  const torcExp = EXPERIENCE[1];
 
   return (
     <section ref={sectionRef} id="about" className="py-20 md:py-32 relative bg-black/40 backdrop-blur-sm overflow-hidden">
-      {/* Abstract Background pattern - matching the light warm gray of the reference */}
+      {/* Abstract Background pattern */}
       <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(#1e293b 2px, transparent 2px)', backgroundSize: '30px 30px' }} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -170,56 +181,54 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
             <span>About Me</span>
           </div>
 
-          <h2 className="text-4xl sm:text-6xl font-black tracking-tighter text-slate-900 uppercase leading-[0.9]">
-            Passionate Full Stack Developer & Data Scientist <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-slate-700 to-slate-900">
-              Driven by Craft & Innovation
+          <h2 className="text-4xl sm:text-6xl font-black tracking-tighter text-white uppercase leading-[0.95]">
+            AI/ML Engineer &amp; Full Stack Developer <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-blue-400 to-cyan-400 drop-shadow-sm">
+              Driven by Innovation &amp; Real-World Impact
             </span>
           </h2>
 
           <p className="text-slate-700 text-lg sm:text-2xl font-bold max-w-3xl mx-auto leading-snug bg-white p-4 border-2 border-slate-900 shadow-[4px_4px_0px_0px_rgba(15,23,42,1)] rotate-1">
-            Combining technical discipline with creative curiosity across backend engineering, mobile development, and professional experience.
+            Combining strong computer science fundamentals with expertise in AI/ML and full stack development to build intelligent, scalable, and impactful software solutions.
           </p>
         </div>
 
         {/* Timeline Container */}
         <div className="relative max-w-5xl mx-auto" ref={timelineRef}>
-
-          {/* Dynamic SVG Path Background: Curved & Striped / Dashed */}
-          <svg className="absolute top-0 left-0 w-full h-full pointer-events-none z-0">
-            {/* Soft background shadow glow for contrast */}
+          {/* Dynamic SVG Path Background */}
+          <svg className="absolute top-0 left-0 w-full h-full pointer-events-none z-0 overflow-visible">
             <path
               d={pathData}
               fill="none"
-              stroke="#ec4899"
-              strokeWidth="8"
-              strokeOpacity="0.25"
+              stroke="#ff007a"
+              strokeWidth="10"
+              strokeOpacity="0.22"
               strokeLinecap="round"
             />
-            {/* Main striped / dashed curved path */}
             <path
               ref={svgPathRef}
               d={pathData}
               fill="none"
-              stroke="#0f172a"
-              strokeWidth="5"
-              strokeDasharray="14 10"
+              stroke="#ff1e8a"
+              strokeWidth="4"
+              strokeDasharray="12 12"
               strokeLinecap="round"
+              style={{ filter: 'drop-shadow(0 0 8px rgba(255, 0, 122, 0.75))' }}
               className="transition-all duration-300"
             />
           </svg>
 
-          {/* Moving Marker (Yellow circle with black border like reference) */}
+          {/* Moving Marker */}
           <div
             ref={markerRef}
-            className="absolute w-6 h-6 -ml-3 -mt-3 bg-[#eab308] border-4 border-slate-900 rounded-full flex items-center justify-center z-20 shadow-md"
+            className="absolute w-7 h-7 -ml-3.5 -mt-3.5 bg-[#ff007a] border-[3px] border-white rounded-full flex items-center justify-center z-20 shadow-[0_0_20px_4px_rgba(255,0,122,0.9)] ring-2 ring-[#ff007a]/60"
             style={{ left: '50%', top: 0 }}
           />
 
           {/* Timeline Events */}
           <div className="space-y-16 md:space-y-24 relative z-10 pt-10">
 
-            {/* Card 1: Background (Left) */}
+            {/* Card 1: Background & DRDO Highlight (Left) */}
             <div className="timeline-card relative flex flex-col md:flex-row justify-between items-center w-full">
               <div className="md:w-5/12 w-full pl-12 md:pl-0 md:pr-12 md:text-right relative">
                 <div className="p-6 sm:p-7 bg-white border-4 border-slate-900 shadow-[8px_8px_0px_0px_rgba(236,72,153,1)] hover:translate-x-1 hover:-translate-y-1 hover:shadow-[12px_12px_0px_0px_rgba(236,72,153,1)] transition-all flex flex-col justify-between group rounded-none">
@@ -235,31 +244,37 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
 
                     <div className="space-y-3 md:text-right">
                       <div>
-                        <p className="text-slate-900 text-sm font-black uppercase tracking-widest mb-1">Experience</p>
-                        <p className="text-slate-600 text-sm font-semibold leading-relaxed">
-                          Data Scientist · Zoople Technologies, Calicut (6 Months, 2026)
+                        <p className="text-slate-900 text-sm font-black uppercase tracking-widest mb-1">Research Experience</p>
+                        <p className="text-slate-800 text-sm font-bold leading-relaxed">
+                          {drdoExp.role} · {drdoExp.organization}
                         </p>
-                        <p className="text-slate-500 text-xs font-medium leading-relaxed mt-0.5">
-                          Built a CCTV-based employee attendance automation system using real-time camera monitoring and data processing pipelines.
+                        <p className="text-pink-600 text-xs font-black uppercase tracking-wider mt-0.5">
+                          {drdoExp.location} · {drdoExp.period}
+                        </p>
+                        <p className="text-slate-600 text-xs font-medium leading-relaxed mt-1">
+                          {drdoExp.description[0]}
                         </p>
                       </div>
 
-                      <div>
-                        <p className="text-slate-900 text-sm font-black uppercase tracking-widest mb-1">Education</p>
+                      <div className="border-t border-slate-200 pt-2">
+                        <p className="text-slate-700 text-xs font-bold leading-relaxed">
+                          {torcExp.role} · {torcExp.organization}, {torcExp.location} ({torcExp.period})
+                        </p>
+                      </div>
+
+                      <div className="border-t border-slate-200 pt-2">
+                        <p className="text-slate-900 text-sm font-black uppercase tracking-widest mb-1">Academic Topper</p>
                         <p className="text-slate-600 text-sm font-semibold leading-relaxed">
-                          MEA Engineering College, Kerala
+                          {DEVELOPER_PROFILE.education.college}
                         </p>
                         <p className="text-slate-500 text-xs font-medium leading-relaxed mt-0.5">
-                          B.Tech in Computer Science & Engineering · 2022–2026 · CGPA: 7.86/10
+                          {DEVELOPER_PROFILE.education.degree} · {DEVELOPER_PROFILE.education.period} · CGPA: {DEVELOPER_PROFILE.education.cgpa}
                         </p>
                       </div>
                     </div>
                   </div>
-
-
                 </div>
-                {/* Node */}
-                <div className="timeline-node absolute top-1/2 -translate-y-1/2 left-0 md:left-auto md:-right-8 w-4 h-4 bg-[#eab308] border-4 border-slate-900 rounded-full z-10" />
+                <div className="timeline-node absolute top-1/2 -translate-y-1/2 left-0 md:left-auto md:-right-8 w-5 h-5 bg-[#ff2e63] border-2 border-white rounded-full z-10 shadow-[0_0_14px_2px_rgba(255,0,122,0.9)]" />
               </div>
               <div className="hidden md:block w-2/12" />
               <div className="hidden md:block w-5/12" />
@@ -270,8 +285,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
               <div className="hidden md:block w-5/12" />
               <div className="hidden md:block w-2/12" />
               <div className="md:w-5/12 w-full pl-12 relative">
-                {/* Node */}
-                <div className="timeline-node absolute top-1/2 -translate-y-1/2 left-0 md:-left-8 w-4 h-4 bg-[#eab308] border-4 border-slate-900 rounded-full z-10" />
+                <div className="timeline-node absolute top-1/2 -translate-y-1/2 left-0 md:-left-8 w-5 h-5 bg-[#ff2e63] border-2 border-white rounded-full z-10 shadow-[0_0_14px_2px_rgba(255,0,122,0.9)]" />
 
                 <div className="p-6 sm:p-7 bg-white border-4 border-slate-900 shadow-[8px_8px_0px_0px_rgba(168,85,247,1)] hover:translate-x-1 hover:-translate-y-1 hover:shadow-[12px_12px_0px_0px_rgba(168,85,247,1)] transition-all flex flex-col justify-between group rounded-none">
                   <div className="space-y-4">
@@ -298,10 +312,10 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                       <div className="flex items-center gap-3 flex-wrap">
                         <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-purple-100 border-2 border-slate-900 text-xs text-slate-900 font-bold uppercase shadow-[2px_2px_0px_0px_rgba(15,23,42,1)]">
                           <Calendar className="w-4 h-4 text-purple-600" />
-                          <span>2022 – 2026</span>
+                          <span>{DEVELOPER_PROFILE.education.period}</span>
                         </div>
                         <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 border-2 border-slate-900 text-xs text-white font-black uppercase shadow-[2px_2px_0px_0px_rgba(168,85,247,1)]">
-                          CGPA: 7.86 / 10
+                          CGPA: {DEVELOPER_PROFILE.education.cgpa}
                         </div>
                       </div>
                     </div>
@@ -309,43 +323,15 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                     {/* Higher Secondary */}
                     <div className="border-t-2 border-slate-200 pt-4 space-y-2">
                       <h4 className="text-lg font-black text-slate-900 uppercase">
-                        Higher Secondary School
+                        {DEVELOPER_PROFILE.education.higherSecondary.level}
                       </h4>
                       <div className="text-sm font-bold text-purple-600">
-                        GVHSS Makkaramba
-                      </div>
-                      <div className="text-xs font-semibold text-slate-500">
-                        Science Stream (HSE)
+                        {DEVELOPER_PROFILE.education.higherSecondary.school}
                       </div>
                       <div className="flex items-center gap-3 flex-wrap">
                         <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-purple-100 border-2 border-slate-900 text-xs text-slate-900 font-bold uppercase shadow-[2px_2px_0px_0px_rgba(15,23,42,1)]">
                           <Calendar className="w-4 h-4 text-purple-600" />
-                          <span>2020 – 2022</span>
-                        </div>
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 border-2 border-slate-900 text-xs text-white font-black uppercase shadow-[2px_2px_0px_0px_rgba(168,85,247,1)]">
-                          94%
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* High School */}
-                    <div className="border-t-2 border-slate-200 pt-4 space-y-2">
-                      <h4 className="text-lg font-black text-slate-900 uppercase">
-                        High School
-                      </h4>
-                      <div className="text-sm font-bold text-purple-600">
-                        AMHSS
-                      </div>
-                      <div className="text-xs font-semibold text-slate-500">
-                        Secondary School (SSLC)
-                      </div>
-                      <div className="flex items-center gap-3 flex-wrap">
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-purple-100 border-2 border-slate-900 text-xs text-slate-900 font-bold uppercase shadow-[2px_2px_0px_0px_rgba(15,23,42,1)]">
-                          <Calendar className="w-4 h-4 text-purple-600" />
-                          <span>2019 – 2020</span>
-                        </div>
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 border-2 border-slate-900 text-xs text-white font-black uppercase shadow-[2px_2px_0px_0px_rgba(168,85,247,1)]">
-                          88%
+                          <span>{DEVELOPER_PROFILE.education.higherSecondary.period}</span>
                         </div>
                       </div>
                     </div>
@@ -354,11 +340,10 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
               </div>
             </div>
 
-            {/* Card 3: Research Publication (Left) */}
+            {/* Card 3: Research Publications (Left) */}
             <div className="timeline-card relative flex flex-col md:flex-row justify-between items-center w-full">
               <div className="md:w-5/12 w-full pl-12 md:pl-0 md:pr-12 md:text-right relative">
-                {/* Node */}
-                <div className="timeline-node absolute top-1/2 -translate-y-1/2 left-0 md:left-auto md:-right-8 w-4 h-4 bg-[#eab308] border-4 border-slate-900 rounded-full z-10" />
+                <div className="timeline-node absolute top-1/2 -translate-y-1/2 left-0 md:left-auto md:-right-8 w-5 h-5 bg-[#ff2e63] border-2 border-white rounded-full z-10 shadow-[0_0_14px_2px_rgba(255,0,122,0.9)]" />
 
                 <div className="p-6 sm:p-7 bg-white border-4 border-slate-900 shadow-[8px_8px_0px_0px_rgba(6,182,212,1)] hover:translate-x-1 hover:-translate-y-1 hover:shadow-[12px_12px_0px_0px_rgba(6,182,212,1)] transition-all flex flex-col justify-between group rounded-none">
                   <div className="space-y-4 text-left">
@@ -367,25 +352,45 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                         <BookOpen className="w-6 h-6" />
                       </div>
                       <h3 className="text-xl font-black text-slate-900 uppercase tracking-tight">
-                        Publication
+                        Research Publications
                       </h3>
                     </div>
 
-                    <blockquote className="text-lg font-black text-slate-900 leading-snug border-l-4 md:border-l-0 md:border-r-4 border-cyan-400 pl-3 md:pl-0 md:pr-3 text-left md:text-right">
-                      “{DEVELOPER_PROFILE.researchPublication.title}”
-                    </blockquote>
-
-                    <p className="text-slate-600 text-sm font-bold leading-relaxed md:text-right">
-                      {DEVELOPER_PROFILE.researchPublication.description}
-                    </p>
+                    <div className="space-y-4">
+                      {DEVELOPER_PROFILE.researchPublications.map((pub) => (
+                        <div
+                          key={pub.id}
+                          className="border-l-4 md:border-l-0 md:border-r-4 border-cyan-400 pl-3 md:pl-0 md:pr-3 md:text-right space-y-1"
+                        >
+                          <span
+                            className={`inline-block px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider border border-slate-900 ${pub.status === 'Published'
+                              ? 'bg-emerald-200 text-slate-900'
+                              : 'bg-cyan-200 text-slate-900'
+                              }`}
+                          >
+                            {pub.status === 'Published' ? 'Published' : 'Accepted for Presentation'}
+                          </span>
+                          <p className="text-sm sm:text-base font-black text-slate-900 leading-snug">
+                            “{pub.title}”
+                          </p>
+                          <p className="text-xs font-bold text-slate-600 leading-relaxed">
+                            {pub.conference}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
                   </div>
 
                   <div className="pt-6 mt-4 border-t-2 border-slate-200">
-                    <a href="https://ieeexplore.ieee.org/document/11712595" target="_blank" rel="noopener noreferrer" className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-cyan-400 border-2 border-slate-900 text-slate-900 text-sm font-black uppercase tracking-widest shadow-[4px_4px_0px_0px_rgba(15,23,42,1)] hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all">
+                    <button
+                      type="button"
+                      onClick={onOpenPublicationModal}
+                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-cyan-400 border-2 border-slate-900 text-slate-900 text-sm font-black uppercase tracking-widest shadow-[4px_4px_0px_0px_rgba(15,23,42,1)] hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all cursor-pointer"
+                    >
                       <BookOpen className="w-4 h-4" />
-                      <span>View Experience Details</span>
-                      <ExternalLink className="w-4 h-4 ml-1" />
-                    </a>
+                      <span>View Publication Details</span>
+                      <ArrowRight className="w-4 h-4 ml-1" />
+                    </button>
                   </div>
                 </div>
               </div>
@@ -393,13 +398,12 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
               <div className="hidden md:block w-5/12" />
             </div>
 
-            {/* Card 4: Certificates (Right) */}
+            {/* Card 4: Achievements & Leadership (Right) */}
             <div className="timeline-card relative flex flex-col md:flex-row justify-between items-center w-full">
               <div className="hidden md:block w-5/12" />
               <div className="hidden md:block w-2/12" />
               <div className="md:w-5/12 w-full pl-12 relative">
-                {/* Node */}
-                <div className="timeline-node absolute top-1/2 -translate-y-1/2 left-0 md:-left-8 w-4 h-4 bg-[#eab308] border-4 border-slate-900 rounded-full z-10" />
+                <div className="timeline-node absolute top-1/2 -translate-y-1/2 left-0 md:-left-8 w-5 h-5 bg-[#ff2e63] border-2 border-white rounded-full z-10 shadow-[0_0_14px_2px_rgba(255,0,122,0.9)]" />
 
                 <div className="p-6 sm:p-7 bg-white border-4 border-slate-900 shadow-[8px_8px_0px_0px_rgba(245,158,11,1)] hover:translate-x-1 hover:-translate-y-1 hover:shadow-[12px_12px_0px_0px_rgba(245,158,11,1)] transition-all space-y-4 rounded-none">
                   <div className="flex items-center gap-3">
@@ -407,17 +411,16 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                       <Award className="w-6 h-6" />
                     </div>
                     <h3 className="text-xl font-black text-slate-900 uppercase tracking-tight">
-                      Certificates
+                      Achievements &amp; Leadership
                     </h3>
                   </div>
 
-                  <ul className="space-y-4 pt-4 text-sm font-bold">
-                    {DEVELOPER_PROFILE.certificates.map((cert, idx) => (
+                  <ul className="space-y-4 pt-2 text-sm font-bold">
+                    {DEVELOPER_PROFILE.achievements.map((achievement, idx) => (
                       <li key={idx} className="flex items-start gap-3 bg-amber-50 p-3 border-2 border-slate-200">
                         <CheckCircle2 className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-                        <span className="text-slate-800">
-                          <strong className="text-slate-900 block">{cert.name}</strong>
-                          <span className="text-amber-700 text-xs uppercase tracking-widest">{cert.provider}</span>
+                        <span className="text-slate-800 leading-relaxed">
+                          {achievement}
                         </span>
                       </li>
                     ))}
@@ -429,8 +432,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
             {/* Card 5: Career Goals (Left) */}
             <div className="timeline-card relative flex flex-col md:flex-row justify-between items-center w-full">
               <div className="md:w-5/12 w-full pl-12 md:pl-0 md:pr-12 md:text-right relative">
-                {/* Node */}
-                <div className="timeline-node absolute top-1/2 -translate-y-1/2 left-0 md:left-auto md:-right-8 w-4 h-4 bg-[#eab308] border-4 border-slate-900 rounded-full z-10" />
+                <div className="timeline-node absolute top-1/2 -translate-y-1/2 left-0 md:left-auto md:-right-8 w-5 h-5 bg-[#ff2e63] border-2 border-white rounded-full z-10 shadow-[0_0_14px_2px_rgba(255,0,122,0.9)]" />
 
                 <div className="p-6 sm:p-7 bg-white border-4 border-slate-900 shadow-[8px_8px_0px_0px_rgba(16,185,129,1)] hover:translate-x-1 hover:-translate-y-1 hover:shadow-[12px_12px_0px_0px_rgba(16,185,129,1)] transition-all space-y-4 rounded-none">
                   <div className="flex items-center gap-3 md:flex-row-reverse md:justify-end">
@@ -464,8 +466,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
               <div className="hidden md:block w-5/12" />
               <div className="hidden md:block w-2/12" />
               <div className="md:w-5/12 w-full pl-12 relative">
-                {/* Node */}
-                <div className="timeline-node absolute top-1/2 -translate-y-1/2 left-0 md:-left-8 w-4 h-4 bg-[#eab308] border-4 border-slate-900 rounded-full z-10" />
+                <div className="timeline-node absolute top-1/2 -translate-y-1/2 left-0 md:-left-8 w-5 h-5 bg-[#ff2e63] border-2 border-white rounded-full z-10 shadow-[0_0_14px_2px_rgba(255,0,122,0.9)]" />
 
                 <div className="p-6 sm:p-7 bg-white border-4 border-slate-900 shadow-[8px_8px_0px_0px_rgba(225,29,72,1)] hover:translate-x-1 hover:-translate-y-1 hover:shadow-[12px_12px_0px_0px_rgba(225,29,72,1)] transition-all flex flex-col justify-between rounded-none">
                   <div className="space-y-6">
@@ -474,7 +475,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                         <Languages className="w-6 h-6" />
                       </div>
                       <h3 className="text-xl font-black text-slate-900 uppercase tracking-tight">
-                        Languages & Interests
+                        Languages &amp; Interests
                       </h3>
                     </div>
 
@@ -508,8 +509,8 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                           <span>Design</span>
                         </div>
                         <div className="flex items-center gap-2 p-2 bg-slate-50 border-2 border-slate-200">
-                          <Gamepad2 className="w-4 h-4 text-pink-500" />
-                          <span>Gaming</span>
+                          <Palette className="w-4 h-4 text-pink-500" />
+                          <span>Drawing</span>
                         </div>
                         <div className="flex items-center gap-2 p-2 bg-slate-50 border-2 border-slate-200">
                           <Headphones className="w-4 h-4 text-emerald-500" />
@@ -525,7 +526,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
           </div>
         </div>
 
-        {/* Freelance Client Engagements Banner */}
+        {/* Professional Experience & Leadership Banner */}
         <div className="mt-32 bento-card bg-slate-900 border-4 border-slate-900 p-8 sm:p-10 shadow-[16px_16px_0px_0px_rgba(236,72,153,1)] relative overflow-hidden text-white rounded-none">
           <div className="absolute top-0 right-0 w-[40rem] h-[40rem] bg-pink-500/20 rounded-full blur-3xl pointer-events-none" />
 
@@ -533,76 +534,68 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 bg-pink-500 text-white text-xs font-black uppercase tracking-widest mb-4 shadow-[2px_2px_0px_0px_rgba(255,255,255,1)]">
                 <Briefcase className="w-4 h-4" />
-                <span>Experience</span>
+                <span>Experience &amp; Leadership</span>
               </div>
               <h3 className="text-3xl sm:text-5xl font-black text-white uppercase tracking-tighter">
-                Professional Experience
+                Research &amp; Professional Experience
               </h3>
               <p className="text-slate-300 text-lg font-bold mt-2">
-                Building backend systems, mobile apps, and data-driven solutions for real-world impact.
+                Applied AI/ML research at DRDO–CAIR, machine learning pipelines at Torc Infotech, and student leadership at IEDC MEAEC.
               </p>
             </div>
 
             <div className="inline-flex items-center self-start md:self-auto px-6 py-3 bg-white text-slate-900 font-black uppercase tracking-widest shadow-[4px_4px_0px_0px_rgba(236,72,153,1)] text-sm -rotate-2">
-              4 Projects & Roles
+              {EXPERIENCE.length} Roles &amp; Internships
             </div>
           </div>
 
-          {/* 3 Client Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8 relative z-10">
-            {FREELANCE_CLIENTS.map((client) => {
-              const renderIcon = () => {
-                if (client.icon === 'truck') {
-                  return <Truck className="w-8 h-8 text-white" />;
-                }
-                if (client.icon === 'zap') {
-                  return <Zap className="w-8 h-8 text-white" />;
-                }
-                if (client.icon === 'cpu') {
-                  return <Cpu className="w-8 h-8 text-white" />;
-                }
-                return <Cake className="w-8 h-8 text-white" />;
-              };
-
+            {EXPERIENCE.map((exp, idx) => {
+              const isDrdo = exp.id === 'drdo-cair';
               return (
                 <div
-                  key={client.id}
-                  onClick={() => onSelectClient(client)}
-                  className="p-6 bg-slate-800 border-4 border-slate-900 hover:-translate-y-2 hover:shadow-[8px_8px_0px_0px_rgba(236,72,153,1)] transition-all duration-300 cursor-pointer group"
+                  key={exp.id}
+                  className={`p-6 bg-slate-800 border-4 ${isDrdo ? 'border-pink-400 shadow-[8px_8px_0px_0px_rgba(236,72,153,1)]' : 'border-slate-900 hover:shadow-[8px_8px_0px_0px_rgba(6,182,212,1)]'
+                    } hover:-translate-y-2 transition-all duration-300 flex flex-col justify-between group`}
                 >
-                  <div className="flex flex-col gap-4 mb-4">
-                    <div
-                      className="w-16 h-16 border-4 border-slate-900 flex items-center justify-center shadow-[4px_4px_0px_0px_rgba(15,23,42,1)] group-hover:rotate-6 transition-transform"
-                      style={{ backgroundColor: client.bgColor }}
-                    >
-                      {renderIcon()}
-                    </div>
-                    <div>
-                      <h4 className="text-xl font-black text-white uppercase tracking-tight group-hover:text-pink-400 transition-colors">
-                        {client.title}
-                      </h4>
-                      <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">
-                        {client.type}
+                  <div>
+                    <div className="flex items-start justify-between gap-3 mb-4">
+                      <div
+                        className={`w-14 h-14 border-4 border-slate-900 flex items-center justify-center shadow-[4px_4px_0px_0px_rgba(15,23,42,1)] shrink-0 ${idx === 0 ? 'bg-pink-500' : idx === 1 ? 'bg-cyan-500' : 'bg-amber-500'
+                          }`}
+                      >
+                        {exp.type === 'internship' ? (
+                          <Cpu className="w-7 h-7 text-white" />
+                        ) : (
+                          <Award className="w-7 h-7 text-white" />
+                        )}
                       </div>
+
+                      <span className="px-3 py-1 bg-slate-900 border-2 border-slate-700 text-[11px] font-black uppercase tracking-widest text-pink-300">
+                        {exp.period}
+                      </span>
                     </div>
+
+                    <h4 className="text-xl font-black text-white uppercase tracking-tight leading-snug">
+                      {exp.role}
+                    </h4>
+                    <div className="text-sm font-bold text-cyan-300 mt-1">
+                      {exp.organization}
+                    </div>
+                    <div className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-400 uppercase tracking-widest mt-1.5 mb-4">
+                      <MapPin className="w-3.5 h-3.5 text-pink-400" />
+                      <span>{exp.location}</span>
+                    </div>
+
+                    <ul className="space-y-2 border-t-2 border-slate-700 pt-4 text-sm font-semibold text-slate-300 leading-relaxed">
+                      {exp.description.map((item, i) => (
+                        <li key={i} className="flex items-start gap-2">
+                          <span className="w-1.5 h-1.5 bg-pink-400 rounded-full shrink-0 mt-2" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-
-                  <p className="text-sm font-semibold text-slate-300 leading-relaxed border-t-2 border-slate-700 pt-4 mb-4">
-                    {client.subtitle}
-                  </p>
-
-                  {client.liveUrl && (
-                    <a
-                      href={client.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center gap-2 px-3 py-2 bg-pink-500 hover:bg-pink-400 border-2 border-slate-900 text-white font-black text-xs uppercase tracking-wider shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] hover:shadow-none hover:translate-x-0.5 hover:translate-y-0.5 transition-all mt-auto"
-                    >
-                      <span>Visit Website</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  )}
                 </div>
               );
             })}
@@ -612,4 +605,3 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
     </section>
   );
 };
-

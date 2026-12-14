@@ -226,7 +226,7 @@ export const MeetingBookingSection: React.FC = () => {
               <textarea
                 required
                 rows={4}
-                placeholder="Briefly describe what you'd like to discuss (e.g., frontend project scope, freelance collaboration, technical consultation)..."
+                placeholder="Briefly describe what you'd like to discuss (e.g., AI/ML research, computer vision collaboration, software engineering roles)..."
                 value={formData.agenda}
                 onChange={(e) => setFormData({ ...formData, agenda: e.target.value })}
                 className="w-full px-4 py-3 bg-slate-50 border-3 border-slate-900 text-slate-900 font-bold placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-0 shadow-[4px_4px_0px_0px_rgba(15,23,42,1)] resize-none"

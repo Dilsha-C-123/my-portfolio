@@ -1,5 +1,5 @@
-import './globals.css';
 import type { Metadata } from 'next';
+import './globals.css';
 import { Space_Grotesk } from 'next/font/google';
 
 const spaceGrotesk = Space_Grotesk({
@@ -9,9 +9,9 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: 'Mohammed Amjad K | Full Stack Developer & Data Scientist',
+  title: 'Dilsha C | AI/ML Engineer, Full Stack Developer & UI/UX Designer',
   description:
-    'Full Stack Developer & Data Scientist with hands-on experience in Node.js, Express, MongoDB, Flutter, and Computer Vision at Zoople Technologies.',
+    'Dilsha C — AI/ML Engineer, Full Stack Developer, and UI/UX Designer building intelligent systems and modern digital experiences.',
 };
 
 export default function RootLayout({

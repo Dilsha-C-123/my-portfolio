@@ -7,7 +7,6 @@ import { AboutSection } from '../components/AboutSection';
 import { SkillsSection } from '../components/SkillsSection';
 import { ProjectsSection } from '../components/ProjectsSection';
 import { ContactSection } from '../components/ContactSection';
-import { MeetingBookingSection } from '../components/MeetingBookingSection';
 import { Footer } from '../components/Footer';
 import { ProjectModal } from '../components/ProjectModal';
 import { PublicationModal } from '../components/PublicationModal';
@@ -69,9 +68,6 @@ export default function HomePage() {
 
         {/* D. Contact Section */}
         <ContactSection />
-
-        {/* E. Meeting Booking Section */}
-        <MeetingBookingSection />
       </main>
 
       {/* Footer */}

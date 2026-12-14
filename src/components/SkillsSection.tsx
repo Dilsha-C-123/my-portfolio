@@ -55,6 +55,8 @@ export const SkillsSection: React.FC = () => {
         return <Database className="w-8 h-8 text-white" />;
       case 'terminal':
         return <Terminal className="w-8 h-8 text-white" />;
+      case 'cpu':
+        return <Cpu className="w-8 h-8 text-white" />;
       default:
         return <Code className="w-8 h-8 text-white" />;
     }
@@ -91,15 +93,15 @@ export const SkillsSection: React.FC = () => {
             <span>Technical Arsenal</span>
           </div>
 
-          <h2 className="text-4xl sm:text-6xl font-black tracking-tighter text-slate-900 uppercase">
-            Skills & Technologies <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-fuchsia-500 to-cyan-500 drop-shadow-sm">
-              End-to-End Modern Web Engineering
+          <h2 className="text-4xl sm:text-6xl font-black tracking-tighter text-white uppercase">
+            Skills &amp; Technologies <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-blue-400 to-cyan-400 drop-shadow-sm">
+              AI, Computer Vision &amp; Software Engineering
             </span>
           </h2>
 
           <p className="text-slate-700 text-lg sm:text-2xl font-bold bg-pink-50 p-4 border-4 border-slate-900 shadow-[6px_6px_0px_0px_rgba(15,23,42,1)] inline-block -rotate-1">
-            Everything I use to build scalable web applications, fluid animations, robust e-commerce solutions, and search-optimized user interfaces.
+            Frameworks, models, and tools I use across applied AI/ML research, computer vision, offline vision-language workflows, geospatial analysis, and full-stack software development.
           </p>
         </div>
 

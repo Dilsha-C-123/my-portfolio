@@ -34,7 +34,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onContactClick }) => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
 
-      const sections = ['home', 'about', 'skills', 'projects', 'contact', 'booking'];
+      const sections = ['home', 'about', 'skills', 'projects', 'contact'];
       for (const section of sections) {
         const el = document.getElementById(section);
         if (el) {
@@ -57,7 +57,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onContactClick }) => {
     { name: 'Skills', href: '#skills' },
     { name: 'Projects', href: '#projects' },
     { name: 'Contact', href: '#contact' },
-    { name: 'Book Meeting', href: '#booking' },
   ];
 
   return (

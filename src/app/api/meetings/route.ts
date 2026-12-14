@@ -194,7 +194,7 @@ export async function POST(request: Request) {
     let visitorEmailError: string | null = null;
 
     const resend = getResendClient();
-    const adminEmail = process.env.ADMIN_EMAIL?.trim() || 'amjadamjadkondeth@gmail.com';
+    const adminEmail = process.env.ADMIN_EMAIL?.trim() || 'dilzchenath@gmail.com';
     const fromEmail = process.env.RESEND_FROM_EMAIL?.trim() || 'onboarding@resend.dev';
 
     if (resend && adminEmail) {

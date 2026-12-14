@@ -25,7 +25,7 @@ export const Footer: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const marqueeText = "OPEN TO FULL STACK ROLES • LET'S BUILD SOMETHING GREAT • AVAILABLE FOR HIRE • ";
+  const marqueeText = "AI/ML ENGINEER • FULL STACK DEVELOPER • UI/UX DESIGNER • ";
 
   return (
     <footer className="bg-black/80 backdrop-blur-md border-t border-white/10 relative overflow-hidden">
@@ -48,14 +48,14 @@ export const Footer: React.FC = () => {
           {/* Identity & Subtext */}
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
             <div className="w-16 h-16 bg-slate-900 border-4 border-slate-900 flex items-center justify-center text-white font-black text-2xl shadow-[4px_4px_0px_0px_rgba(236,72,153,1)] shrink-0 rotate-3">
-              A
+              {DEVELOPER_PROFILE.name.charAt(0)}
             </div>
             <div>
               <div className="text-3xl font-black text-slate-900 tracking-tighter uppercase">
                 {DEVELOPER_PROFILE.name}
               </div>
               <div className="text-sm font-bold text-slate-600 mt-2 uppercase tracking-widest">
-                Full Stack Developer • Node.js, Express.js, Flutter & MongoDB <br />
+                {DEVELOPER_PROFILE.role} <br />
                 <span className="text-pink-600">{DEVELOPER_PROFILE.location}</span>
               </div>
             </div>
@@ -102,7 +102,7 @@ export const Footer: React.FC = () => {
 
         {/* Copyright */}
         <div className="mt-12 text-center text-xs sm:text-sm font-bold text-slate-400 uppercase tracking-widest">
-          <p>© 2026 Mohammed Amjad K. All rights reserved.</p>
+          <p>© 2026 {DEVELOPER_PROFILE.name}. All rights reserved.</p>
         </div>
       </div>
     </footer>
